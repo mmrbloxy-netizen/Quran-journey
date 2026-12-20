@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#191919" />
+  <title>Quran Journey</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-512.png" />
+  <style>
+    :root {
+      --bg: #191919;
+      --surface: #202020;
+      --surface-hover: #2a2a2a;
+      --border: #2f2f2f;
+      --text: #ebebeb;
+      --muted: #9b9b9b;
+      --accent: #d4af37;
+      --today-bg: rgba(212, 175, 55, 0.08);
+      --today-border: rgba(212, 175, 55, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+    .banner {
+  height: 165px;
+  background-image: linear-gradient(180deg, rgba(25, 25, 25, 0.15) 0%, rgba(25, 25, 25, 0.85) 100%), url("cover.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+    .header {
+  margin-top: -26px;
+  margin-bottom: 24px;
+  position: relative;
+  z-index: 2;
+}
+
+    .book-icon {
+      width: 54px;
+      height: 54px;
+      background: #252525;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+    .subtitle {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .tagline {
+      font-family: Georgia, serif;
+      font-style: italic;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .arabic-dua {
+      text-align: right;
+      font-size: 1.15rem;
+      color: var(--text);
+      margin-top: 6px;
+      font-family: "Amiri", "Traditional Arabic", serif;
+    }
+
+    /* Two-Column Grid */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+    .col {
+      display: flex;
+      flex-direction: column;
+    }
+    .col:first-child {
+      border-right: 1px solid var(--border);
+    }
+    .col-header {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      min-height: 62px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .col-desc {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      font-family: Georgia, serif;
+      font-size: 0.82rem;
+      color: #cfcfcf;
+      line-height: 1.45;
+      min-height: 125px;
+    }
+    .list-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      font-family: Georgia, serif;
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .list-item span {
+      word-break: break-word;
+      cursor: pointer;
+    }
+    .item-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+    .icon-btn:active { background: var(--surface-hover); color: var(--text); }
+    .add-btn {
+      padding: 10px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-align: left;
+      margin-top: auto;
+    }
+    .add-btn:hover { color: var(--text); background: var(--surface-hover); }
+
+    /* Weekly Schedule Table */
+    .schedule-card {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .schedule-head {
+      display: grid;
+      grid-template-columns: 105px 1fr;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .schedule-head div { padding: 12px; }
+    .schedule-head div:first-child { border-right: 1px solid var(--border); }
+
+    .day-row {
+      display: grid;
+      grid-template-columns: 105px 1fr;
+      border-bottom: 1px solid var(--border);
+      font-family: Georgia, serif;
+      font-size: 0.88rem;
+      transition: background 0.15s;
+    }
+    .day-row:last-child { border-bottom: none; }
+    .day-row.is-today {
+      background: var(--today-bg);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .day-row.is-done .day-portion {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .day-name {
+      padding: 12px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+    .day-check {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+    .day-portion {
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .edit-hint {
+      font-family: sans-serif;
+      font-size: 0.7rem;
+      color: var(--muted);
+      opacity: 0.6;
+    }
+
+    .footer-note {
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: #d6d6d6;
+      line-height: 1.5;
+    }
+    .reset-link {
+      display: inline-block;
+      margin-top: 16px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: none;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #242424;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      width: 100%;
+      max-width: 380px;
+    }
+    .modal h3 { font-size: 0.95rem; margin-bottom: 10px; }
+    .modal input {
+      width: 100%;
+      padding: 10px;
+      background: #181818;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+    .modal-btns {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .btn {
+      padding: 7px 14px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: #2e2e2e;
+      color: var(--text);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #141414;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="banner"></div>
+  <div class="container">
+    <div class="header">
+      <div class="book-icon">📖</div>
+      <h1>Quran Journey</h1>
+      <div class="subtitle">📖 MY QUR'AN PROGRESS</div>
+      <div class="tagline">Small+divided but consistent.</div>
+      <div class="arabic-dua">توكلت على الله</div>
+    </div>
+
+    <div class="split-grid">
+      <div class="col">
+        <div class="col-header">DAILY WIRD<br>(الورد اليومي)</div>
+        <div class="col-desc">Specific surah till an amount of ayahs divides by the day/week to read so this hifz could stay golden</div>
+        <div id="wird-list"></div>
+        <button class="add-btn" onclick="openAddModal('wird')">+ Add Wird</button>
+      </div>
+      <div class="col">
+        <div class="col-header">HIFZ / RE-MEMORISATION<br>(المراجعه و الحفظ)</div>
+        <div class="col-desc">Portions I still need to memorise or strengthen to be added to daily wird</div>
+        <div id="hifz-list"></div>
+        <button class="add-btn" onclick="openAddModal('hifz')">+ Add Hifz</button>
+      </div>
+    </div>
+
+    <div class="schedule-card">
+      <div class="schedule-head">
+        <div>DAY</div>
+        <div>DAILY WIRD DISTRIBUTION (HIFZ IN TABLE, WIRD IS NEW HIFZ)</div>
+      </div>
+      <div id="schedule-rows"></div>
+    </div>
+
+    <div class="footer-note">
+      Keep daily reading manageable: approximately 1-2 pages maximum for consistency and khair. Use Tarteel for ease!!!
+    </div>
+    <button class="reset-link" onclick="resetChecks()">Reset Weekly Checkboxes</button>
+  </div>
+
+  <!-- Edit / Add Modal -->
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h3 id="modal-title">Edit Item</h3>
+      <input type="text" id="modal-input" placeholder="e.g., Al-Baqarah 1-26" />
+      <div class="modal-btns">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveModal()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_STATE = {
+      wird: ["Al-Baqarah — 26"],
+      hifz: ["Aal-Imran 21 ayahs", "Al-Baqarah 26-41", "An-nisa 6"],
+      schedule: [
+        { day: "Sunday", text: "baqarah 1-26 , An nisa p1-2", done: false },
+        { day: "Monday", text: "baqarah 26-41, aal imran 1-21", done: false },
+        { day: "Tuesday", text: "baqarah 1-30, aal imran 21-40", done: false },
+        { day: "Wednesday", text: "AB 30-50, AI 1-21", done: false },
+        { day: "Thursday", text: "AB 41-60, AI 21-45", done: false },
+        { day: "Friday", text: "AB 60-80, AI 45-60", done: false },
+        { day: "Saturday", text: "AB 1-40, AI 1-40", done: false }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem("quran_journey_v1")) || DEFAULT_STATE;
+    let modalContext = null;
+
+    function saveState() {
+      localStorage.setItem("quran_journey_v1", JSON.stringify(state));
+      render();
+    }
+
+    function render() {
+      // Render Wird
+      const wirdEl = document.getElementById("wird-list");
+      wirdEl.innerHTML = state.wird.map((item, i) => `
+        <div class="list-item">
+          <span onclick="openEditList('wird', ${i})">${escapeHtml(item)}</span>
+          <div class="item-actions">
+            <button class="icon-btn" title="Delete" onclick="deleteItem('wird', ${i})">✕</button>
+          </div>
+        </div>
+      `).join("");
+
+      // Render Hifz
+      const hifzEl = document.getElementById("hifz-list");
+      hifzEl.innerHTML = state.hifz.map((item, i) => `
+        <div class="list-item">
+          <span onclick="openEditList('hifz', ${i})">${escapeHtml(item)}</span>
+          <div class="item-actions">
+            <button class="icon-btn" title="Move to Daily Wird" onclick="promoteHifz(${i})">←</button>
+            <button class="icon-btn" title="Delete" onclick="deleteItem('hifz', ${i})">✕</button>
+          </div>
+        </div>
+      `).join("");
+
+      // Render Schedule
+      const todayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
+      const schedEl = document.getElementById("schedule-rows");
+      schedEl.innerHTML = state.schedule.map((row, i) => `
+        <div class="day-row ${row.day === todayName ? 'is-today' : ''} ${row.done ? 'is-done' : ''}">
+          <div class="day-name">
+            <input type="checkbox" class="day-check" ${row.done ? 'checked' : ''} onchange="toggleDay(${i})" />
+            <span>${row.day}</span>
+          </div>
+          <div class="day-portion" onclick="openEditDay(${i})">
+            <span>${escapeHtml(row.text)}</span>
+            <span class="edit-hint">✎</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function deleteItem(list, index) {
+      state[list].splice(index, 1);
+      saveState();
+    }
+
+    function promoteHifz(index) {
+      const [moved] = state.hifz.splice(index, 1);
+      state.wird.push(moved);
+      saveState();
+    }
+
+    function toggleDay(index) {
+      state.schedule[index].done = !state.schedule[index].done;
+      saveState();
+    }
+
+    function resetChecks() {
+      state.schedule.forEach(r => r.done = false);
+      saveState();
+    }
+
+    function openAddModal(list) {
+      modalContext = { type: "add", list };
+      document.getElementById("modal-title").innerText = list === "wird" ? "Add to Daily Wird" : "Add to Hifz";
+      document.getElementById("modal-input").value = "";
+      document.getElementById("modal").classList.add("open");
+      document.getElementById("modal-input").focus();
+    }
+
+    function openEditList(list, index) {
+      modalContext = { type: "editList", list, index };
+      document.getElementById("modal-title").innerText = "Edit Entry";
+      document.getElementById("modal-input").value = state[list][index];
+      document.getElementById("modal").classList.add("open");
+      document.getElementById("modal-input").focus();
+    }
+
+    function openEditDay(index) {
+      modalContext = { type: "editDay", index };
+      document.getElementById("modal-title").innerText = `Edit ${state.schedule[index].day}`;
+      document.getElementById("modal-input").value = state.schedule[index].text;
+      document.getElementById("modal").classList.add("open");
+      document.getElementById("modal-input").focus();
+    }
+
+    function closeModal() {
+      document.getElementById("modal").classList.remove("open");
+    }
+
+    function saveModal() {
+      const val = document.getElementById("modal-input").value.trim();
+      if (!val) return closeModal();
+      if (modalContext.type === "add") {
+        state[modalContext.list].push(val);
+      } else if (modalContext.type === "editList") {
+        state[modalContext.list][modalContext.index] = val;
+      } else if (modalContext.type === "editDay") {
+        state.schedule[modalContext.index].text = val;
+      }
+      closeModal();
+      saveState();
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+    render();
+  </script>
+</body>
+</html>
